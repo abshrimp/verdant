@@ -1,0 +1,70 @@
+[
+  {
+    "path": "src/native/nanite/tree-grow.ts",
+    "sha256": "1317f05728d9f84831dc7a6b42fa27929aaf9b34cf32e696b889549e2f29ae0f"
+  },
+  {
+    "path": "src/native/nanite/alpha.ts",
+    "sha256": "22355d1b8b52cd03e27c670306c13bf0a14e639814356a3b132f9b31d833041e"
+  },
+  {
+    "path": "src/native/nanite/dag/cut.ts",
+    "sha256": "b799e651996e2c5d136a04391a1f6ab506ac4d5f73f078b187dfd61b236f0978"
+  },
+  {
+    "path": "src/native/nanite/dag/coverage.ts",
+    "sha256": "1b2352960535205176a95bf0acfdc9d11efdf7c1f61820e3c1f2b2e4e5dbf96d"
+  },
+  {
+    "path": "src/native/nanite/dag/util.ts",
+    "sha256": "4e51d123a2a397664f543aab04a54d4cff66e84a158a70cbc3c52667d876c27e"
+  },
+  {
+    "path": "src/native/nanite/dag/types.ts",
+    "sha256": "4ad4a7f1e7f443b2b9383d860bc2139f7d9fc1b09ab5a985102fcea825702567"
+  },
+  {
+    "path": "src/native/nanite/dag/leaves.ts",
+    "sha256": "b17edb66d880d6a35c2303c1eb79cffe3898e2079cda239cf8beab6e460b65ed"
+  },
+  {
+    "path": "src/native/nanite/dag/build.ts",
+    "sha256": "8ae8934e1506f465c5cbeffb4dc517d14331d2e37b5e34f66c45238360ad7651"
+  },
+  {
+    "path": "public/textures/nanite/birch_color_1k.jpg",
+    "sha256": "aba7bb86f3d85abffe564c04990c8cfe3d341eea51739e7d48210cc3f550dc2a"
+  },
+  {
+    "path": "public/textures/nanite/pine_color_1k.jpg",
+    "sha256": "01389d2297e901a583d3d3f824c829689fce8afcffcb0eaabcb666688a781e70"
+  },
+  {
+    "path": "public/textures/nanite/aspen_color.png",
+    "sha256": "6c8cbfa3eda0f070df6ebb3c8ec6899400f3c966d1658fcfd9ae518347c2dcb9"
+  },
+  {
+    "path": "public/textures/nanite/oak_color.png",
+    "sha256": "24451223cf396d22910a4932b8bb996a7274e63d81e24128c96a430ab67822b1"
+  },
+  {
+    "path": "public/textures/nanite/oak_color_1k.jpg",
+    "sha256": "053794dc9d3d5c39fc00f2d0f0fc5f6f5c9b81b58c016af26c4aba0335d01722"
+  },
+  {
+    "path": "public/textures/nanite/pine_color.png",
+    "sha256": "88be36a2387554ac4b7c7d1549eae454a37ad896e8e33a7d6ae5956bd169ab08"
+  },
+  {
+    "path": "public/textures/nanite/ash_color.png",
+    "sha256": "5ec987db3829a839856c32c79b18a33a78f209e911cad55c65abfb77f30e2d29"
+  },
+  {
+    "path": "public/textures/inkwell/hearth-grass-atlas-v6-palette.png",
+    "sha256": "28d979165dba18ccef2c7d0821598966a82216e70a6e7758b1f778a625f4b256"
+  },
+  {
+    "path": "public/models/AvatarSample_D.vrm.gz",
+    "sha256": "88658ad068b41964b4980c0984a62146a1e3fc5812b4b24f00d2e6cbbd299261"
+  }
+]

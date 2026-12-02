@@ -1,0 +1,5 @@
+{
+  "id": "./", "name": "VERDANT", "short_name": "VERDANT", "description": "Explore the island and battle slimes.",
+  "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any", "theme_color": "#18241f", "background_color": "#142019",
+  "icons": [{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]
+}

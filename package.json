@@ -1,0 +1,25 @@
+{
+  "name": "verdant-explorer-native",
+  "version": "1.0.0",
+  "description": "VERDANT — a third-person island exploration and action game on a custom WebGPU renderer",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --import ./tests/whitespace-tolerant-assert.mjs tests/wgsl-reserved.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/enemy-tiers.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/sword-carry.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/perf-measures.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/fast-loading.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/motion-fixes.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/smoke.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/native.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/mobile.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/engine.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/avatar-motion.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/human-basic.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/arm-swing.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/adaptive-resolution.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/landmarks.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/ocean.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/ui.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/shoreline.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/day-night.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/wading.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/night-sky.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/torso-stability.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/sword-combat.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/continuous-surface.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/star-visibility.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/enemy-combat.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/combat-feedback.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/attack-assist.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/slime-continuity.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/natural-motion.mjs && node --import ./tests/whitespace-tolerant-assert.mjs tests/viewport.mjs",
+    "build:native": "VERDANT_NATIVE_ONLY=1 vite build"
+  },
+  "type": "module",
+  "dependencies": {
+    "lil-gui": "^0.21.0",
+    "three": "0.186.1",
+    "@dgreenheck/ez-tree": "1.1.0",
+    "meshoptimizer": "1.3.0"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.14.0",
+    "vite": "^8.3.4"
+  },
+  "private": true
+}

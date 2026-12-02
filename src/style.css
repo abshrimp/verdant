@@ -1,0 +1,1615 @@
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  color: #f2f5ef;
+  --panel: #19231f;
+  --line: #a6b9a22e;
+  --accent: #c7dfab;
+  --left: calc(18px + env(safe-area-inset-left, 0px));
+  --right: calc(18px + env(safe-area-inset-right, 0px));
+  --top: calc(14px + env(safe-area-inset-top, 0px));
+  --bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #101912;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+}
+canvas {
+  display: block;
+  outline: none;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  touch-action: pan-x pan-y;
+  cursor: pointer;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+[hidden] {
+  display: none !important;
+}
+#world-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#hud {
+  position: fixed;
+  top: var(--top);
+  left: var(--left);
+  padding: 7px 11px;
+  border: 1px solid #ffffff25;
+  border-radius: 8px;
+  background: #16211d99;
+  color: #f4f7ec;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  z-index: 2;
+}
+#settings-toggle {
+  position: fixed;
+  right: var(--right);
+  top: var(--top);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #ffffff45;
+  background: #26362cc9;
+  border-radius: 12px;
+}
+#settings-toggle:hover,
+.close:hover {
+  background: #435344;
+}
+#settings-panel {
+  touch-action: pan-x pan-y;
+  position: fixed;
+  inset: calc(var(--top) + 54px) var(--right) auto auto;
+  margin: 0;
+  width: min(310px, calc(100vw - var(--left) - var(--right)));
+  max-height: calc(100dvh - var(--top) - 72px - env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: #f2f5ef;
+  padding: 18px;
+  box-shadow: 0 14px 44px #0005;
+  font-size: 14px;
+}
+#settings-panel::backdrop {
+  background: #07110d36;
+}
+#settings-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+#settings-panel h1 {
+  font-weight: 650;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  line-height: 1;
+  border: 0;
+  background: #ffffff0d;
+  border-radius: 8px;
+  font-size: 24px;
+  color: #d9e3d3;
+}
+.section-title {
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #a3b3a4;
+  margin: 18px 0 5px;
+}
+.setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 43px;
+}
+.setting input[type='checkbox'] {
+  appearance: none;
+  flex-shrink: 0;
+  width: 39px;
+  height: 23px;
+  border-radius: 20px;
+  background: #414d43;
+  border: 1px solid #72817344;
+  margin: 0;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.setting input[type='checkbox']::after {
+  content: '';
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  left: 2px;
+  top: 2px;
+  border-radius: 50%;
+  background: #d1d8cf;
+  transition: transform 0.15s;
+}
+.setting input[type='checkbox']:checked {
+  background: #93af7e;
+}
+.setting input[type='checkbox']:checked::after {
+  transform: translateX(16px);
+  background: #17251b;
+}
+.setting.manual {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 0;
+}
+.manual input {
+  accent-color: var(--accent);
+  flex: 1;
+  width: 120px;
+}
+.manual output {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+#resolution-status {
+  display: block;
+  font-size: 12px;
+  color: #aebeb0;
+  line-height: 1.5;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+#export-trees {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  padding: 7px;
+  margin-top: 12px;
+}
+#help {
+  position: fixed;
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 12px;
+  color: #edf3e8;
+  background: #16221bad;
+  border: 1px solid #ffffff1f;
+  border-radius: 8px;
+  white-space: nowrap;
+  font-size: 12px;
+  pointer-events: none;
+  z-index: 2;
+}
+#help span {
+  opacity: 0.5;
+  margin: 0 2px;
+}
+.pointer-locked #help,
+.touch-device #help {
+  display: none;
+}
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #142019;
+  z-index: 10;
+  padding: 24px;
+}
+.loading-inner {
+  max-width: min(440px, 95vw);
+  text-align: center;
+}
+.wordmark {
+  font-size: clamp(25px, 6vw, 40px);
+  font-weight: 350;
+  letter-spacing: 0.28em;
+  padding-left: 0.28em;
+  color: #e1e8d7;
+}
+.loading-line {
+  height: 2px;
+  width: 104px;
+  background: #56695755;
+  margin: 26px auto 14px;
+  overflow: hidden;
+}
+.loading-line i {
+  display: block;
+  height: 100%;
+  width: 45%;
+  background: #c0d9a4;
+  animation: loading 1.7s ease-in-out infinite;
+}
+@keyframes loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(325%);
+  }
+}
+#loading-text {
+  font-size: 13px;
+  color: #b3c3b1;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  margin: 0;
+}
+.error .loading-line {
+  display: none;
+}
+#touch-controls {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#touch-stick {
+  position: absolute;
+  left: var(--left);
+  bottom: var(--bottom);
+  width: clamp(108px, 22vw, 142px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #fff6;
+  background: #14221e60;
+  border-radius: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  box-shadow: 0 3px 14px #0002;
+}
+#touch-knob {
+  width: 39%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e1e9d8af;
+  border: 1px solid #ffffff70;
+  pointer-events: none;
+}
+#touch-actions {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  pointer-events: none;
+}
+#touch-actions button {
+  pointer-events: auto;
+  touch-action: none;
+  appearance: none;
+  border: 1px solid #fff7;
+  background: #1b2922a8;
+  min-width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: 0 2px 10px #0002;
+}
+#touch-actions #touch-jump {
+  width: 76px;
+  height: 76px;
+}
+#touch-actions button:active,
+#touch-actions button.held,
+#touch-actions button[aria-pressed='true'] {
+  background: #d7e4c5d9;
+  color: #1b2c1e;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --bottom: calc(15px + env(safe-area-inset-bottom, 0px));
+    --top: calc(8px + env(safe-area-inset-top, 0px));
+  }
+  #settings-panel {
+    padding: 12px;
+  }
+  #touch-stick {
+    width: 110px;
+  }
+  #touch-actions #touch-jump {
+    width: 66px;
+    height: 66px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-line i {
+    animation: none;
+    width: 100%;
+  }
+  .setting input::after {
+    transition: none;
+  }
+}
+
+/* Attack stays within the existing safe-area action cluster. */
+#touch-actions #touch-attack {
+  width: 72px;
+  height: 72px;
+  background: #3a2f1dae;
+  border-color: #e8d3a2b0;
+  color: #fff4d7;
+}
+@media (max-width: 420px) and (orientation: portrait) {
+  #touch-actions {
+    gap: 6px;
+  }
+  #touch-actions #touch-run {
+    min-width: 48px;
+    width: 48px;
+    height: 48px;
+  }
+  #touch-actions #touch-attack {
+    min-width: 59px;
+    width: 59px;
+    height: 59px;
+  }
+  #touch-actions #touch-jump {
+    min-width: 59px;
+    width: 59px;
+    height: 59px;
+  }
+  #touch-stick {
+    width: clamp(88px, 24vw, 106px);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #touch-actions #touch-attack {
+    width: 66px;
+    height: 66px;
+  }
+}
+
+/* Original fantasy action-RPG HUD: no copied game artwork. */
+:root {
+  font-family:
+    'Alegreya Sans',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  --accent: #e9d8a3;
+  --panel: #202b2bee;
+  --line: #dfd1a23c;
+  --display: 'Cinzel', Georgia, serif;
+}
+#hud {
+  left: auto;
+  right: calc(var(--right) + 58px);
+  top: calc(var(--top) + 9px);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff7e5;
+  text-shadow:
+    0 1px 4px #000,
+    0 1px 2px #000;
+  font-size: 12px;
+  font-weight: 700;
+}
+#settings-toggle {
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  background: radial-gradient(circle, #4f514ac2, #171e23aa);
+  border: 1px solid #ead9b58c;
+  box-shadow:
+    0 0 0 3px #191f2166,
+    0 2px 10px #0005;
+}
+#settings-toggle circle {
+  fill: #343a37;
+}
+#settings-panel {
+  background: linear-gradient(145deg, #283732f5, #192329f5);
+  border: 1px solid #d6c39b8a;
+  border-radius: 8px;
+  padding: 20px;
+  font-size: 16px;
+  box-shadow: 0 12px 36px #0008;
+}
+#settings-panel h1,
+.section-title {
+  font-family: var(--display);
+  color: #f1deb0;
+}
+.section-title {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  border-bottom: 1px solid #ead9b22d;
+  padding: 0 0 6px;
+}
+.setting input[type='checkbox']:checked {
+  background: #dbc48a;
+}
+.wordmark {
+  font-family: var(--display);
+  letter-spacing: 0.22em;
+}
+#combat-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  color: #fff9e7;
+  text-shadow:
+    0 1px 3px #000e,
+    0 2px 6px #000a;
+  font-variant-numeric: tabular-nums;
+}
+.explore-title {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.explore-title svg {
+  width: 29px;
+  height: 29px;
+  color: #f5deb0;
+  filter: drop-shadow(0 1px 3px #182119);
+}
+.explore-title div {
+  display: grid;
+  gap: 0;
+}
+.explore-title strong {
+  font: 600 19px/1.1 var(--display);
+  letter-spacing: 0.1em;
+}
+.explore-title span {
+  font-size: 12px;
+  letter-spacing: 0.045em;
+  color: #f2ecd9;
+}
+.combat-count {
+  position: absolute;
+  left: calc(var(--left) + 39px);
+  top: calc(var(--top) + 46px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: #f0e7ce;
+}
+.combat-count b {
+  font-size: 16px;
+  color: #fff5d7;
+}
+.combat-health {
+  position: absolute;
+  bottom: calc(var(--bottom) + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(220px, 31vw, 435px);
+  padding: 0 13px 4px;
+}
+.health-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.health-caption span:first-child {
+  font-family: var(--display);
+  font-size: 10px;
+  letter-spacing: 0.09em;
+}
+.health-caption #health-text {
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+.health-shell {
+  position: relative;
+  height: 10px;
+  border: 1px solid #f4e5bca0;
+  background: #181c23c9;
+  box-shadow:
+    0 1px 5px #000a,
+    0 0 10px #0003;
+  border-radius: 5px;
+}
+.health-shell:before,
+.health-shell:after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  background: #f6e5b4;
+  border: 1px solid #665432;
+  transform: translateY(-50%) rotate(45deg);
+  z-index: 3;
+}
+.health-shell:before {
+  left: -9px;
+}
+.health-shell:after {
+  right: -9px;
+}
+.health-trail {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: linear-gradient(90deg, #dd874a, #f8cda0);
+  border-radius: 4px;
+}
+.combat-health progress {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.combat-health progress::-webkit-progress-bar {
+  background: transparent;
+}
+.combat-health progress::-webkit-progress-value {
+  background: linear-gradient(180deg, #d7e9a4, #98c653 48%, #5c913a);
+  border-radius: 3px;
+  box-shadow: 0 0 8px #b2e16280;
+  transition: width 0.12s linear;
+}
+.combat-health progress::-moz-progress-bar {
+  background: linear-gradient(180deg, #d7e9a4, #79ad48);
+  border-radius: 3px;
+}
+#combat-notice {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--bottom) + 64px);
+  transform: translateX(-50%);
+  text-align: center;
+  color: #f9e3ac;
+  font: 600 17px var(--display);
+  white-space: nowrap;
+}
+#combo-readout {
+  position: absolute;
+  right: calc(var(--right) + 16px);
+  top: 31%;
+  font: 700 20px var(--display);
+  color: #ffe6ab;
+  letter-spacing: 0.05em;
+  text-shadow:
+    0 2px 6px #321500,
+    0 0 14px #cf8d2870;
+}
+.skill-hint {
+  position: absolute;
+  right: calc(var(--right) + 16px);
+  bottom: calc(var(--bottom) + 2px);
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.skill-hint svg {
+  width: 52px;
+  height: 52px;
+  padding: 10px;
+  background: radial-gradient(circle, #44505099, #18252ab8);
+  border: 1px solid #f3ddb799;
+  border-radius: 50%;
+  color: #fff3d8;
+  box-shadow: 0 0 0 3px #faf3d91c;
+}
+.skill-key {
+  position: absolute;
+  right: -4px;
+  top: -5px;
+  border: 1px solid #e5d3a998;
+  border-radius: 4px;
+  background: #222b2ee8;
+  min-width: 19px;
+  text-align: center;
+  font-weight: 700;
+}
+#help {
+  left: var(--left);
+  bottom: var(--bottom);
+  transform: none;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: #fff4e0;
+  font-size: 11px;
+  text-shadow: 0 1px 3px #000;
+  white-space: normal;
+  max-width: 30vw;
+  line-height: 1.35;
+}
+#damage-layer,
+#hurt-vignette,
+#impact-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.damage-number {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  font-family: 'Alegreya Sans', system-ui, sans-serif;
+  font-size: clamp(29px, 3.7vw, 51px);
+  line-height: 1;
+  font-weight: 800;
+  font-style: italic;
+  color: #fff9dd;
+  letter-spacing: -0.035em;
+  -webkit-text-stroke: 1px #513615;
+  paint-order: stroke fill;
+  text-shadow:
+    0 3px 4px #321c10b8,
+    0 0 10px #ffaa4366;
+  will-change: transform, opacity;
+}
+.damage-number.heavy,
+.damage-number.finishing {
+  color: #ffe38e;
+  -webkit-text-stroke: 1.3px #6c3512;
+  text-shadow:
+    0 2px 3px #492009,
+    0 0 14px #ffb425cc;
+}
+.damage-number.received {
+  color: #ff9280;
+  -webkit-text-stroke: 1.4px #672020;
+  text-shadow: 0 2px 5px #260d0c;
+}
+#damage-layer {
+  z-index: 3;
+}
+#hurt-vignette {
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 49%, #8a191821 68%, #a71926bc 100%);
+}
+#impact-glow {
+  z-index: 2;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 48%, #d8ab3820 79%, #e6b55777 100%);
+}
+.touch-device .skill-hint {
+  display: none;
+}
+.touch-device .combat-health {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+  width: min(38vw, 320px);
+  min-width: 145px;
+}
+.touch-device #combat-notice {
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 54px);
+  font-size: 13px;
+}
+.touch-device #touch-stick,
+.touch-device #touch-actions {
+  bottom: calc(var(--bottom) + 27px);
+}
+.touch-device #touch-actions button {
+  display: grid;
+  place-content: center;
+  gap: 1px;
+  border: 1px solid #eddbb8a6;
+  box-shadow:
+    0 0 0 3px #e6d9a92b,
+    0 3px 12px #0005;
+  background: radial-gradient(circle, #435052b8, #18272bd9);
+  color: #fff2d3;
+  font:
+    700 10px 'Alegreya Sans',
+    sans-serif;
+}
+.touch-device #touch-actions button svg {
+  width: 29px;
+  height: 29px;
+  justify-self: center;
+}
+.touch-device #touch-actions #touch-attack {
+  width: 76px;
+  height: 76px;
+  background: radial-gradient(circle, #736242c0, #39291dd9);
+}
+.touch-device #touch-actions #touch-attack svg {
+  width: 35px;
+  height: 35px;
+}
+.touch-device #touch-actions button:active,
+.touch-device #touch-actions button.held,
+.touch-device #touch-actions button[aria-pressed='true'] {
+  background: #b6a16fde;
+  color: #211d17;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .touch-device #touch-actions #touch-attack {
+    width: 64px;
+    height: 64px;
+    min-width: 64px;
+  }
+  .touch-device #touch-actions #touch-jump {
+    width: 54px;
+    height: 54px;
+    min-width: 54px;
+  }
+  .touch-device #touch-actions #touch-run {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+  }
+  .touch-device #touch-actions button svg {
+    width: 23px;
+    height: 23px;
+  }
+  .touch-device #touch-actions #touch-attack svg {
+    width: 29px;
+    height: 29px;
+  }
+  .touch-device #touch-controls #touch-actions {
+    gap: 7px;
+  }
+  .explore-title strong {
+    font-size: 15px;
+  }
+  .explore-title span {
+    font-size: 11px;
+  }
+  #combo-readout {
+    font-size: 16px;
+  }
+  .damage-number {
+    font-size: 34px;
+  }
+  .touch-device .combat-health {
+    width: 54vw;
+  }
+  .touch-device #touch-stick {
+    bottom: calc(var(--bottom) + 48px);
+  }
+  .touch-device #touch-actions {
+    bottom: calc(var(--bottom) + 45px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .combat-health progress::-webkit-progress-value {
+    transition: none;
+  }
+}
+
+/* Center the sword artwork on the circle independently of the label/key. */
+.skill-hint #desktop-attack {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  pointer-events: auto;
+  appearance: none;
+  background: radial-gradient(circle, #44505099, #18252ab8);
+  border: 1px solid #f3ddb799;
+  border-radius: 50%;
+  color: #fff3d8;
+  box-shadow: 0 0 0 3px #faf3d91c;
+}
+.skill-hint #desktop-attack svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.skill-hint #desktop-attack:active {
+  background: #b6a16fde;
+  color: #211d17;
+}
+.touch-device #touch-actions #touch-attack {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  gap: 0;
+}
+.touch-device #touch-actions #touch-attack svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.touch-device #touch-actions #touch-attack span {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  text-shadow: 0 1px 4px #000;
+}
+#help #attack-help {
+  opacity: 1;
+  margin: 0;
+}
+
+/* All gameplay layers share one visible-viewport containing block.
+   The canvas stays mounted during scroll, rotation, modal and fullscreen changes. */
+:root {
+  --view-w: 100vw;
+  --view-h: 100dvh;
+  --view-x: 0px;
+  --view-y: 0px;
+  --ui-margin: 12px;
+  --map-size: 112px;
+  --action-gap: 8px;
+  --action-small: 52px;
+  --action-large: 68px;
+  --stick-size: 104px;
+  --settings-size: 44px;
+  --hp-width: 300px;
+  --hud-text: 1;
+  --left: calc(var(--ui-margin) + env(safe-area-inset-left, 0px));
+  --right: calc(var(--ui-margin) + env(safe-area-inset-right, 0px));
+  --top: calc(var(--ui-margin) + env(safe-area-inset-top, 0px));
+  --bottom: calc(var(--ui-margin) + env(safe-area-inset-bottom, 0px));
+}
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+  -webkit-text-size-adjust: 100%;
+}
+#game-shell {
+  position: fixed;
+  left: var(--view-x);
+  top: var(--view-y);
+  width: var(--view-w);
+  height: var(--view-h);
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: #142019;
+}
+#game-shell > #world-canvas,
+#game-shell > #combat-hud,
+#game-shell > #damage-layer,
+#game-shell > #hurt-vignette,
+#game-shell > #impact-glow,
+#game-shell > #touch-controls,
+#game-shell > #loading {
+  position: absolute;
+  inset: 0;
+}
+#game-shell > #hud,
+#game-shell > #settings-toggle,
+#game-shell > #help {
+  position: absolute;
+}
+#world-canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#viewport-probe {
+  position: fixed;
+  width: 0;
+  height: 100vh;
+  height: 100lvh;
+  visibility: hidden;
+  pointer-events: none;
+}
+#safe-probe {
+  position: fixed;
+  visibility: hidden;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px)
+    env(safe-area-inset-left, 0px);
+}
+#toolbar-scroll-space {
+  display: none;
+}
+/* iOS landscape: preserve the same document scroll range before AND after
+   hiding the guide. Changing to overflow:hidden or removing the runway would
+   reset the scroll position and can cause Safari/Chrome to reopen their bars.
+   Only the guide permits a native pan; the fixed gameplay shell is touch-action:none. */
+html.toolbar-runway {
+  height: auto;
+  min-height: 100lvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  overflow-anchor: none;
+}
+html.toolbar-runway body {
+  height: auto;
+  min-height: 100lvh;
+  overflow: visible;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+}
+html.toolbar-runway #toolbar-scroll-space {
+  display: block;
+  height: calc(100vh + 600px);
+  height: calc(100lvh + 600px);
+  width: 1px;
+  pointer-events: none;
+}
+html.toolbar-runway::-webkit-scrollbar {
+  display: none;
+}
+#settings-panel::backdrop {
+  touch-action: none;
+}
+#viewport-guide {
+  position: fixed;
+  z-index: 20;
+  left: var(--view-x);
+  top: var(--view-y);
+  width: var(--view-w);
+  height: var(--view-h);
+  display: grid;
+  place-items: center;
+  background: #101b20a0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: calc(env(safe-area-inset-top, 0px) + 8px) calc(env(safe-area-inset-right, 0px) + 12px)
+    calc(env(safe-area-inset-bottom, 0px) + 8px) calc(env(safe-area-inset-left, 0px) + 12px);
+}
+.viewport-card {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 14px 22px;
+  border: 1px solid #d6c39b8a;
+  border-radius: 12px;
+  background: #192a2bdf;
+  box-shadow: 0 8px 28px #0007;
+  color: #f7e7bd;
+  max-width: 100%;
+}
+.viewport-card strong {
+  font: 600 18px var(--display);
+}
+.viewport-card span {
+  font-size: 16px;
+  color: #f4f1e4;
+}
+.swipe-arrow {
+  font: 32px/1 system-ui;
+  animation: swipe-bob 1.4s ease-in-out infinite;
+}
+.viewport-card button {
+  border: 0;
+  background: none;
+  color: #d5d4c8;
+  font-size: 15px;
+  padding: 8px 14px;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@keyframes swipe-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-arrow {
+    animation: none;
+  }
+}
+.map-hud {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  width: var(--map-size);
+}
+.map-frame {
+  position: relative;
+  width: var(--map-size);
+  height: var(--map-size);
+  border: 2px solid #e6d2a4c9;
+  border-radius: 50%;
+  background: #415e52;
+  box-shadow:
+    0 0 0 3px #20312db0,
+    0 3px 12px #0008;
+}
+#minimap {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.map-north {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 700 calc(11px * var(--hud-text)) var(--display);
+  color: #fff0c9;
+  background: #26362fe8;
+  border-radius: 8px;
+  padding: 1px 5px;
+  text-shadow: 0 1px 3px #000;
+}
+.map-hud .combat-count {
+  position: static;
+  display: flex;
+  gap: 5px;
+  white-space: nowrap;
+  font-size: calc(11px * var(--hud-text));
+  line-height: 1.2;
+}
+.map-hud .combat-count b {
+  font-size: calc(13px * var(--hud-text));
+}
+#settings-toggle {
+  width: var(--settings-size);
+  height: var(--settings-size);
+  top: var(--top);
+  right: var(--right);
+}
+#settings-toggle svg {
+  width: 50%;
+  height: 50%;
+}
+#hud {
+  right: calc(var(--right) + var(--settings-size) + 9px);
+  top: calc(var(--top) + var(--settings-size) * 0.31);
+  font-size: calc(12px * var(--hud-text));
+  white-space: nowrap;
+}
+.combat-health,
+.touch-device .combat-health {
+  left: 50%;
+  bottom: var(--bottom);
+  width: var(--hp-width);
+  min-width: 0;
+  max-width: calc(100% - var(--left) - var(--right) - 18px);
+  padding: 0 10px 3px;
+}
+.health-caption {
+  font-size: calc(12px * var(--hud-text));
+  padding-bottom: 3px;
+}
+.health-caption span:first-child {
+  font-size: calc(10px * var(--hud-text));
+}
+.health-caption #health-text {
+  font-size: calc(14px * var(--hud-text));
+}
+.health-shell {
+  height: clamp(7px, calc(10px * var(--hud-text)), 14px);
+}
+#combat-notice,
+.touch-device #combat-notice {
+  bottom: calc(var(--bottom) + 45px);
+  font-size: calc(15px * var(--hud-text));
+  max-width: calc(100% - 32px);
+  white-space: pre-line;
+}
+#combo-readout {
+  right: var(--right);
+  top: 31%;
+  font-size: calc(19px * var(--hud-text));
+  max-width: 40%;
+  text-align: right;
+}
+.skill-hint {
+  right: var(--right);
+  bottom: calc(var(--bottom) + 4px);
+  font-size: calc(12px * var(--hud-text));
+}
+.skill-hint #desktop-attack {
+  width: var(--settings-size);
+  height: var(--settings-size);
+}
+.skill-hint #desktop-attack svg {
+  width: 62%;
+  height: 62%;
+}
+#help {
+  display: none;
+}
+.show-help #help:not([hidden]) {
+  display: block;
+}
+.pointer-locked #help,
+.touch-device #help {
+  display: none !important;
+}
+.touch-device #touch-stick {
+  width: var(--stick-size);
+  left: var(--left);
+  bottom: calc(var(--bottom) + 38px);
+}
+.touch-device #touch-controls #touch-actions {
+  right: var(--right);
+  bottom: calc(var(--bottom) + 38px);
+  gap: var(--action-gap);
+}
+.touch-device #touch-actions #touch-run,
+.touch-device #touch-actions #touch-jump,
+.touch-device #touch-actions #touch-attack {
+  min-width: 0;
+  width: var(--action-small);
+  height: var(--action-small);
+  padding: 0;
+  flex: none;
+  position: relative;
+  display: grid;
+  place-items: center;
+  gap: 0;
+}
+.touch-device #touch-actions #touch-attack {
+  width: var(--action-large);
+  height: var(--action-large);
+}
+.touch-device #touch-actions button svg,
+.touch-device #touch-actions #touch-attack svg {
+  position: absolute;
+  width: 54%;
+  height: 54%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.touch-device #touch-actions button span,
+.touch-device #touch-actions #touch-attack span {
+  position: absolute;
+  left: 50%;
+  bottom: -13px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: calc(10px * var(--hud-text));
+  text-shadow: 0 1px 4px #000;
+}
+.damage-number {
+  font-size: clamp(20px, calc(34px * var(--hud-text)), 52px);
+}
+/* Dialog is in the top layer, so position relative to the measured viewport. */
+#settings-panel {
+  position: fixed;
+  inset: calc(var(--view-y) + var(--top) + var(--settings-size) + 8px)
+    calc(var(--right) + max(0px, 100vw - var(--view-x) - var(--view-w))) auto auto;
+  width: min(360px, calc(var(--view-w) - var(--left) - var(--right)));
+  max-height: calc(var(--view-h) - var(--top) - var(--bottom) - var(--settings-size) - 8px);
+  padding: clamp(12px, 3vw, 20px);
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  font-size: 16px;
+}
+#settings-panel input,
+#settings-panel button {
+  font-size: 16px;
+  touch-action: pan-x pan-y;
+}
+.setting {
+  min-width: 0;
+  gap: 9px;
+}
+.setting.manual input {
+  min-width: 65px;
+  max-width: 100%;
+  flex: 1 1 90px;
+}
+.setting.manual output {
+  flex: 0 0 auto;
+}
+.setting.manual > span {
+  flex: 0 1 auto;
+}
+.settings-action {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  margin: 6px 0;
+  border: 1px solid #d6c39b85;
+  border-radius: 6px;
+  background: #e8d3a218;
+  color: #fae9c2;
+  padding: 8px;
+}
+.settings-status:not(:empty) {
+  display: block;
+  font-size: 13px;
+  color: #e5d5b8;
+  padding: 4px 0;
+}
+.compact-hud .map-hud {
+  gap: 3px;
+}
+.compact-hud #combo-readout {
+  top: 28%;
+}
+.compact-hud #combat-notice {
+  font-size: 12px;
+}
+.compact-hud .touch-device #touch-stick,
+.compact-hud .touch-device #touch-controls #touch-actions {
+  bottom: calc(var(--bottom) + 32px);
+}
+@media (max-height: 270px) {
+  #settings-panel {
+    inset: calc(var(--view-y) + var(--top))
+      calc(var(--right) + max(0px, 100vw - var(--view-x) - var(--view-w))) auto auto;
+    max-height: calc(var(--view-h) - var(--top) - var(--bottom));
+  }
+  .viewport-card {
+    padding: 8px 14px;
+    gap: 3px;
+  }
+  .swipe-arrow {
+    font-size: 24px;
+  }
+}
+
+/* Reserve the complete health label + bar and the action captions. */
+.touch-device #touch-stick,
+.touch-device #touch-controls #touch-actions,
+.compact-hud .touch-device #touch-stick,
+.compact-hud .touch-device #touch-controls #touch-actions {
+  bottom: calc(var(--bottom) + 54px);
+}
+.touch-device #combat-notice {
+  bottom: calc(var(--bottom) + 58px + max(var(--stick-size), var(--action-large)));
+}
+.map-hud {
+  width: max-content;
+  max-width: calc(var(--view-w) - var(--left) - var(--right));
+}
+.map-north {
+  top: -5px;
+}
+
+/* Mobile-only compact vitality HUD; respect the existing HUD size setting. */
+.touch-device .combat-health {
+  padding: 0 8px 2px;
+}
+.touch-device .health-caption {
+  padding-bottom: 2px;
+  gap: 6px;
+}
+.touch-device .health-caption span:first-child {
+  font-size: clamp(9px, calc(9px * var(--hud-text)), 13px);
+}
+.touch-device .health-caption #health-text {
+  font-size: clamp(10px, calc(12.5px * var(--hud-text)), 17px);
+}
+.touch-device .health-shell {
+  height: clamp(5px, calc(8px * var(--hud-text)), 11px);
+}
+.touch-device .health-shell:before,
+.touch-device .health-shell:after {
+  width: 5px;
+  height: 5px;
+}
+.touch-device .health-shell:before {
+  left: -7px;
+}
+.touch-device .health-shell:after {
+  right: -7px;
+}
+
+/* Player growth readout, strong-enemy bar */
+.combat-stats {
+  display: flex;
+  gap: 9px;
+  white-space: nowrap;
+  font-size: calc(11px * var(--hud-text, 1));
+  color: #f0e7ce;
+  line-height: 1.2;
+}
+.combat-stats b {
+  font-size: calc(13px * var(--hud-text, 1));
+  color: #fff5d7;
+  font-variant-numeric: tabular-nums;
+}
+#boss-bar {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--top, 12px) + 10px);
+  transform: translateX(-50%);
+  width: min(46vw, 520px);
+  min-width: 200px;
+  pointer-events: none;
+  text-align: center;
+}
+#boss-bar .boss-name {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  font: 600 calc(15px * var(--hud-text, 1)) var(--display);
+  color: #fff0c8;
+  text-shadow: 0 1px 4px #1d0b02;
+  padding-bottom: 5px;
+}
+#boss-tier {
+  font-size: calc(10px * var(--hud-text, 1));
+  letter-spacing: 0.12em;
+  color: #ffb27c;
+}
+#boss-bar .boss-shell {
+  height: 8px;
+  border-radius: 4px;
+  background: #1a100cc0;
+  border: 1px solid #f3cf9a66;
+  overflow: hidden;
+}
+#boss-fill {
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, #b8231b, #f0763d);
+}
+#boss-bar[data-tier='1'] #boss-fill {
+  background: linear-gradient(90deg, #c2521a, #f5a046);
+}
+#boss-bar[data-tier='2'] #boss-fill {
+  background: linear-gradient(90deg, #5a2bb8, #a36cf0);
+}
+.touch-device #boss-bar {
+  width: min(52vw, 360px);
+}
+#settings-panel select {
+  font: inherit;
+  font-size: 15px;
+  color: #fae9c2;
+  background: #e8d3a218;
+  border: 1px solid #d6c39b85;
+  border-radius: 6px;
+  padding: 6px 8px;
+  min-height: 36px;
+}
+#settings-panel select option {
+  color: #222;
+}
+.settings-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#github-link {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #f1deb0;
+  border: 1px solid #d6c39b66;
+  background: #e8d3a214;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+#github-link:hover,
+#github-link:focus-visible {
+  background: #e8d3a238;
+  color: #fff5d7;
+}
+/* "Slime defeated" on one line, the stat gains on the next (phones too). */
+#combat-notice,
+.touch-device #combat-notice {
+  white-space: pre-line;
+  line-height: 1.35;
+}
+
+/* Continue screen after being defeated */
+#continue-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at center, #1a0c0a99 0%, #0b0606e0 75%);
+  backdrop-filter: saturate(0.35) blur(2px);
+  -webkit-backdrop-filter: saturate(0.35) blur(2px);
+  animation: continue-in 0.45s ease-out both;
+}
+#continue-screen[hidden] {
+  display: none;
+}
+.continue-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: min(320px, 86vw);
+  text-align: center;
+  color: #f6e7c6;
+}
+.continue-kicker {
+  font: 600 12px var(--display);
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #e9a27c;
+}
+#continue-title {
+  margin: 0 0 2px;
+  font: 600 clamp(34px, 6vw, 54px) var(--display);
+  letter-spacing: 0.08em;
+  color: #fff1cf;
+  text-shadow: 0 2px 14px #7a1d0d99;
+}
+.continue-stats {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #e7d6b6;
+}
+.continue-stats b {
+  color: #fff5d7;
+  font-variant-numeric: tabular-nums;
+}
+#continue-screen button {
+  width: min(300px, 80vw);
+  min-height: 46px;
+  border-radius: 8px;
+  font: 600 16px var(--display);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  touch-action: pan-x pan-y;
+}
+#continue-here {
+  background: linear-gradient(#e9cf91, #c9a35c);
+  color: #2a1c0c;
+  border: 1px solid #fff0c4;
+  box-shadow: 0 2px 12px #0008;
+}
+#continue-start {
+  background: #1d1512b8;
+  color: #f3e2bf;
+  border: 1px solid #d6c39b85;
+}
+#continue-screen button:hover,
+#continue-screen button:focus-visible {
+  filter: brightness(1.08);
+  outline: 2px solid #fff0c4aa;
+  outline-offset: 2px;
+}
+@keyframes continue-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #continue-screen {
+    animation: none;
+  }
+}
+
+/* Settings open/close animation */
+#settings-panel {
+  transform-origin: top right;
+}
+#settings-panel[open] {
+  animation: panel-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#settings-panel[open]::backdrop {
+  animation: backdrop-in 0.22s ease-out;
+}
+#settings-panel.closing {
+  animation: panel-out 0.17s ease-in forwards;
+}
+#settings-panel.closing::backdrop {
+  animation: backdrop-out 0.17s ease-in forwards;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes panel-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #settings-panel[open],
+  #settings-panel.closing,
+  #settings-panel[open]::backdrop,
+  #settings-panel.closing::backdrop {
+    animation: none;
+  }
+}
