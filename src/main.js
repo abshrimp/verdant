@@ -322,8 +322,8 @@ async function main() {
     fallenAt = null;
     savePosition();
   }
-  el('continue-here').onclick = () => revive(true);
-  el('continue-start').onclick = () => revive(false);
+  onTap(el('continue-here'), () => revive(true));
+  onTap(el('continue-start'), () => revive(false));
   addEventListener('keydown', e => {
     if (continueScreen.hidden) return;
     if (e.code === 'Enter' || e.code === 'Space') {
@@ -537,7 +537,37 @@ async function main() {
   showFPS.onchange = () => {
     hud.hidden = !showFPS.checked;
   };
-  toggle.onclick = () => {
+  // Phone taps on the settings buttons act on pointerup, not on click: while
+  // another finger is down (holding the stick), the zoom guard cancels the
+  // second finger's touchstart and the browser then never sends a click.
+  // click stays for keyboard and assistive activation.
+  function onTap(button, action) {
+    let down = null,
+      tapped = -1e9;
+    button.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      down = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    });
+    button.addEventListener('pointerup', e => {
+      if (!down || e.pointerId !== down.id) return;
+      const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+      down = null;
+      if (moved > 30) return;
+      tapped = performance.now();
+      action();
+    });
+    for (const name of ['pointercancel', 'lostpointercapture'])
+      button.addEventListener(name, e => {
+        if (e.pointerId === down?.id) down = null;
+      });
+    button.addEventListener('click', () => {
+      if (performance.now() - tapped > 600) action();
+    });
+  }
+  let panelOpenedAt = -1e9;
+  const openSettings = () => {
+    if (panel.open) return;
+    panelOpenedAt = performance.now();
     controls.look.setEnabled(false);
     controls.touch.reset();
     controls.touch.active = false;
@@ -546,6 +576,7 @@ async function main() {
     syncResolution();
     syncCamera();
   };
+  onTap(toggle, openSettings);
   {
     // Animated close for every path (button, backdrop, Esc, actions).
     const nativeClose = HTMLDialogElement.prototype.close;
@@ -566,9 +597,10 @@ async function main() {
       panel.close();
     });
   }
-  el('settings-close').onclick = () => panel.close();
+  onTap(el('settings-close'), () => panel.close());
   panel.addEventListener('click', e => {
-    if (e.target !== panel) return;
+    // The click that follows the opening tap must not count as a backdrop tap.
+    if (e.target !== panel || performance.now() - panelOpenedAt < 400) return;
     const r = panel.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) panel.close();
   });

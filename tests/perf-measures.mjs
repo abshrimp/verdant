@@ -349,3 +349,22 @@ console.log('Leaf depth prepass (alpha test once, shade once): PASS');
   assert.match(read('index.html'), /id="camera-distance" type="range" min="1\.8"/);
   console.log('Camera distance min 1.8 m: PASS');
 }
+
+// Settings open on the first tap even while another finger holds the stick:
+// pointerup drives the buttons because the browser sends no click for that tap.
+{
+  const main = read('src/main.js').replace(/\s+/g, '');
+  assert.match(main, /functiononTap\(button,action\)/);
+  assert.match(
+    main,
+    /button\.addEventListener\('pointerup',e=>\{if\(!down\|\|e\.pointerId!==down\.id\)return;/
+  );
+  assert.match(main, /onTap\(toggle,openSettings\)/);
+  assert.match(main, /onTap\(el\('settings-close'\),\(\)=>panel\.close\(\)\)/);
+  assert.match(main, /constopenSettings=\(\)=>\{if\(panel\.open\)return;/);
+  assert.match(main, /e\.target!==panel\|\|performance\.now\(\)-panelOpenedAt<400/);
+  assert.ok(!main.includes('toggle.onclick'));
+  // The continue screen often appears while the stick is still held.
+  assert.match(main, /onTap\(el\('continue-here'\),\(\)=>revive\(true\)\)/);
+  console.log('Settings button: first tap works with a finger on the stick: PASS');
+}
