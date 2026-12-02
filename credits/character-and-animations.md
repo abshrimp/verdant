@@ -6,8 +6,9 @@
   (https://hub.vroid.com/license?allowed_to_use_user=everyone&characterization_allowed_user=everyone&corporate_commercial_use=allow&credit=unnecessary&modification=allow&personal_commercial_use=profit&redistribution=allow&sexual_expression=allow&version=1&violent_expression=allow).
   Optimized for download with `tools/optimize-avatar.py`: the base colour textures the game uses are
   re-encoded as WebP, the unused images (normal, matcap, outline and specular maps, thumbnail) are replaced by
-  1×1 placeholders, and the file is gzip-compressed (16.9 MB → 1.9 MB). Geometry, skeleton, morphs and metadata
-  are unchanged. Original file SHA-256: `9adf1b44e959d2688d62c2dd558e74315d6aa40e3bf8d281390b7a85dc0df9b7`.
+  1×1 placeholders, and the file is gzip-compressed (16.9 MB → 2.0 MB). Geometry, morphs and metadata are
+  unchanged. `tools/hair_pivots.py` adds a pivot joint at the scalp end of each hair strand's spring chain and
+  hands the upper strand's head weight over to it gradually, so whole strands swing instead of only the tips. Original file SHA-256: `9adf1b44e959d2688d62c2dd558e74315d6aa40e3bf8d281390b7a85dc0df9b7`.
 
 ## Animations used by the game
 - `public/animations/human-basic.json` (runtime set: idle, walk, jog, sprint):

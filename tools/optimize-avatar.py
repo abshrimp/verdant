@@ -7,12 +7,16 @@ Those images are re-encoded as WebP (lossless for the small face textures, q90
 for the large ones, alpha always lossless); every other
 image (normal / matcap / outline / specular maps and the thumbnail) is replaced
 by a 1x1 PNG so all glTF and VRM indices stay valid. Geometry, skeleton,
-morphs and metadata are copied unchanged. The result is gzip-compressed
+morphs and metadata are copied unchanged, except that hair_pivots.py gives each
+hair strand a pivot at the scalp so whole strands swing. The result is gzip-compressed
 (NativeAvatar unpacks it with DecompressionStream): 16.9 MB -> 1.9 MB.
 """
 
-import gzip, io, json, struct, sys
+import gzip, io, json, os, struct, sys
 from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from hair_pivots import add_hair_pivots
 
 QUALITY = 90
 src, dst = sys.argv[1], sys.argv[2]
@@ -34,8 +38,7 @@ TINY = buf.getvalue()
 
 views = gltf["bufferViews"]
 image_views = {img["bufferView"]: i for i, img in enumerate(gltf["images"])}
-out = bytearray()
-new_views = []
+blobs = []
 for v_index, view in enumerate(views):
     start = view.get("byteOffset", 0)
     blob = bin_chunk[start : start + view["byteLength"]]
@@ -57,11 +60,15 @@ for v_index, view in enumerate(views):
         else:
             blob = TINY
             gltf["images"][i]["mimeType"] = "image/png"
+    blobs.append(blob)
+hair = add_hair_pivots(gltf, blobs)
+out = bytearray()
+new_views = []
+for view, blob in zip(gltf["bufferViews"], blobs):
     while len(out) % 4:
         out.append(0)
-    view = dict(view, byteOffset=len(out), byteLength=len(blob))
+    new_views.append(dict(view, byteOffset=len(out), byteLength=len(blob)))
     out += blob
-    new_views.append(view)
 while len(out) % 4:
     out.append(0)
 gltf["bufferViews"] = new_views
@@ -80,5 +87,5 @@ glb = (
 packed = gzip.compress(glb, 9, mtime=0) if dst.endswith(".gz") else glb
 open(dst, "wb").write(packed)
 print(
-    f"{len(data) / 1e6:.1f} MB -> {total / 1e6:.1f} MB, {len(packed) / 1e6:.1f} MB as written ({len(used)} colour textures as WebP)"
+    f"{len(data) / 1e6:.1f} MB -> {total / 1e6:.1f} MB, {len(packed) / 1e6:.1f} MB as written ({len(used)} colour textures as WebP, {hair['pivots']} hair pivots, {hair['vertices']} hair vertices reweighted)"
 )

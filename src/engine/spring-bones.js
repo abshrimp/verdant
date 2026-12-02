@@ -68,6 +68,11 @@ export const SKIRT_PELVIS_FOLLOW = 0;
 export const SKIRT_LEAD = 0.2;
 // A panel may swing at most this far away from the authored panel (no flaring up).
 export const SKIRT_MAX_SWING = (20 * Math.PI) / 180;
+// Hair strand pivots (tools/hair_pivots.py) turn the whole strand about the scalp.
+// They are long levers, so they get a stiffer spring than the authored chain below
+// them: the strand sways as a whole while the lower joints still add the flick.
+export const HAIR_PIVOT = /^HairPivot_/;
+export const HAIR_PIVOT_STIFFNESS = 3;
 
 export class SpringBones {
   constructor(rig) {
@@ -126,6 +131,9 @@ export class SpringBones {
             axis: norm(localChild),
             length: len(localChild),
             ...settings,
+            ...(HAIR_PIVOT.test(n.name ?? '')
+              ? { stiffness: settings.stiffness * HAIR_PIVOT_STIFFNESS }
+              : {}),
             colliders,
             tail: null,
             prev: null,
