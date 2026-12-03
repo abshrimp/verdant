@@ -8,6 +8,8 @@ import { Landmarks } from './Landmarks.js';
 import { Environment } from './Environment.js';
 import { NativeAvatar } from './NativeAvatar.js';
 import { HDR_FEATURE, chooseHdrFormat, setHdrFormat } from './hdr-format.js';
+// Resolves after the browser has painted (loading text updates are visible).
+const nextPaint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 export class Renderer {
   static async create(canvas, quality) {
     if (!isSecureContext) throw Error('WebGPU requires HTTPS (or localhost).');
@@ -38,6 +40,13 @@ export class Renderer {
     this.gpuTiming = d.features.has('timestamp-query') ? new FrameGpuTiming(d) : null;
   }
   async init(world, progress) {
+    // The grass step is several slow pieces (terrain upload, atlas decode and
+    // mipmaps, four shader compiles); count them so the screen keeps moving, and
+    // let the browser paint before each blocking piece.
+    const GRASS_STEPS = 7,
+      grassStep = n => progress(`Preparing grass… ${n}/${GRASS_STEPS}`);
+    grassStep(0);
+    await nextPaint();
     const tex = worldTextures(this.d, world);
     this.environment = new Environment(this.d, world, tex, this.quality);
     this.avatar = new NativeAvatar(this.d, this.quality);
@@ -51,8 +60,8 @@ export class Renderer {
       this.grass.density = 0.7;
       this.trees.farDistance = 2600;
     }
-    progress('Preparing grass…');
-    await this.grass.init(this.hdrFormat, 'depth32float', true);
+    grassStep(1);
+    await this.grass.init(this.hdrFormat, 'depth32float', true, n => grassStep(1 + n));
     progress('Preparing the landscape…');
     await this.environment.init(this.format, this.grass.atlas, this.grass.sampler, (n, total) =>
       progress(`Preparing the landscape… ${n}/${total}`)

@@ -591,6 +591,9 @@ async function main() {
   const openMap = () => {
     if (mapDialog.open || panel.open || !continueScreen.hidden) return;
     mapArmed = false;
+    // Grow out of the minimap.
+    const m = el('map-open').getBoundingClientRect();
+    mapDialog.style.transformOrigin = `${m.left + m.width / 2}px ${m.top + m.height / 2}px`;
     controls.look.setEnabled(false);
     controls.touch.reset();
     controls.touch.active = false;
@@ -603,6 +606,23 @@ async function main() {
   mapDialog.addEventListener('click', e => {
     if (mapArmed || e.detail === 0) mapDialog.close();
   });
+  {
+    // Animated close for every path (tap, close button, Esc, M).
+    const nativeClose = HTMLDialogElement.prototype.close;
+    mapDialog.close = function (v) {
+      if (!mapDialog.open || mapDialog.classList.contains('closing')) return;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return nativeClose.call(mapDialog, v);
+      mapDialog.classList.add('closing');
+      setTimeout(() => {
+        mapDialog.classList.remove('closing');
+        nativeClose.call(mapDialog, v);
+      }, 160);
+    };
+    mapDialog.addEventListener('cancel', e => {
+      e.preventDefault();
+      mapDialog.close();
+    });
+  }
   mapDialog.addEventListener('close', () => {
     viewport.setModal(false);
     controls.look.setEnabled(!viewport.showing);

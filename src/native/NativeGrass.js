@@ -34,7 +34,8 @@ export class NativeGrass {
     this.tiles = Math.ceil(this.grid / 32);
     this.count = this.grid * this.grid;
   }
-  async init(format, depthFormat, reversed) {
+  // step(n): 1 atlas decoded, 2 mipmaps built, 3–5 compute shaders, 6 draw shader.
+  async init(format, depthFormat, reversed, step = () => {}) {
     const d = this.d,
       C = GPUShaderStage.COMPUTE,
       V = GPUShaderStage.VERTEX,
@@ -57,8 +58,11 @@ export class NativeGrass {
     const image = await imageAsset(
       import.meta.env.BASE_URL + 'textures/inkwell/hearth-grass-atlas-v6-palette.png'
     );
+    step(1);
+    await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
     this.atlas = imageTexture(d, image);
     image.close();
+    step(2);
     this.sampler = d.createSampler({
       magFilter: 'linear',
       minFilter: 'linear',
@@ -92,10 +96,12 @@ export class NativeGrass {
         layout: d.createPipelineLayout({ bindGroupLayouts: [l] }),
         compute: { module: await moduleChecked(d, code, label), entryPoint: entry }
       });
+    let compiled = 2;
+    const counted = p => p.then(v => (step(++compiled), v));
     [this.reset, this.tile, this.cull] = await Promise.all([
-      pipe(RESET_SHADER, 'Grass reset', 'reset', resetL),
-      pipe(TILE_CULL_SHADER, 'Grass tile cull', 'compactTiles', tileL),
-      pipe(HIERARCHICAL_CULL_SHADER, 'Grass candidate cull', 'compactTileCandidates', cullL)
+      counted(pipe(RESET_SHADER, 'Grass reset', 'reset', resetL)),
+      counted(pipe(TILE_CULL_SHADER, 'Grass tile cull', 'compactTiles', tileL)),
+      counted(pipe(HIERARCHICAL_CULL_SHADER, 'Grass candidate cull', 'compactTileCandidates', cullL))
     ]);
     const m = await moduleChecked(d, COMPACT_GRASS_SHADER, 'Inkwell draw');
     this.renderPipeline = await d.createRenderPipelineAsync({
@@ -110,6 +116,7 @@ export class NativeGrass {
         depthCompare: reversed ? 'greater-equal' : 'less-equal'
       }
     });
+    step(6);
     this.resetBG = bg(d, resetL, [
       [0, buf(this.args)],
       [1, buf(this.dispatch)]

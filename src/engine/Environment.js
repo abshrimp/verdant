@@ -42,11 +42,20 @@ export class Environment {
       F = GPUShaderStage.FRAGMENT,
       C = GPUShaderStage.COMPUTE;
     const layout = entries => d.createBindGroupLayout({ entries });
+    // Progress: four setup steps (ocean, sky, foam and sand textures), then the
+    // nine render pipelines. Each texture builds its mipmaps on the main thread,
+    // so the browser paints the new count first.
+    const SETUP = 4,
+      PIPELINES = 9,
+      paint = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
     this.ocean = new Ocean(d);
     await this.ocean.init();
+    onStep(1, SETUP + PIPELINES);
     const galaxy = await imageAsset(import.meta.env.BASE_URL + 'textures/sky/milky-way.png');
+    await paint();
     this.galaxy = imageTexture(d, galaxy, true);
     galaxy.close();
+    onStep(2, SETUP + PIPELINES);
     this.galaxySampler = d.createSampler({
       magFilter: 'linear',
       minFilter: 'linear',
@@ -55,11 +64,15 @@ export class Environment {
       addressModeV: 'clamp-to-edge'
     });
     const foam = await imageAsset(import.meta.env.BASE_URL + 'textures/water/foam-lace.png');
+    await paint();
     this.shoreFoam = imageTexture(d, foam, false);
     foam.close();
+    onStep(3, SETUP + PIPELINES);
     const sand = await imageAsset(import.meta.env.BASE_URL + 'textures/sand/sand-packed.png');
+    await paint();
     this.sand = imageTexture(d, sand, false);
     sand.close();
+    onStep(4, SETUP + PIPELINES);
     const waterGrid = oceanMesh();
     this.waterVertex = buffer(d, 'Ocean grid', waterGrid.vertices, GPUBufferUsage.VERTEX);
     this.waterIndex = buffer(d, 'Ocean indices', waterGrid.indices, GPUBufferUsage.INDEX);
@@ -203,12 +216,12 @@ export class Environment {
       this.bloomWide,
       this.shadow
     ] = await (() => {
-      let n = 0;
+      let n = SETUP;
       const track = list =>
         Promise.all(
           list.map(p =>
             p.then(v => {
-              onStep(++n, list.length);
+              onStep(++n, SETUP + list.length);
               return v;
             })
           )

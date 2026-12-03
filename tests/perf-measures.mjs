@@ -372,7 +372,7 @@ console.log('Leaf depth prepass (alpha test once, shade once): PASS');
 // Grass footsteps sit under sand and water; the island map opens from the minimap.
 {
   const { SURFACE_GAIN } = await import('../src/ui/footsteps.js');
-  assert.ok(SURFACE_GAIN.stepGrass <= 0.6 && SURFACE_GAIN.stepSand === 1 && SURFACE_GAIN.stepWater === 1);
+  assert.ok(SURFACE_GAIN.stepGrass <= 0.6 && SURFACE_GAIN.stepSand === 0.8 && SURFACE_GAIN.stepWater === 0.8);
   const main = read('src/main.js').replace(/\s+/g, '');
   assert.equal((main.match(/\*FOOTSTEP_GAIN\*SURFACE_GAIN\[s\]/g) ?? []).length, 2);
   assert.match(main, /onTap\(el\('map-open'\),openMap\)/);
@@ -395,4 +395,28 @@ console.log('Leaf depth prepass (alpha test once, shade once): PASS');
   assert.ok(Math.abs(b.x - -250) < 1 && Math.abs(b.z - -250) < 1, `centre ${b.x},${b.z}`);
   assert.ok(b.half > 1900 && b.half < 2300, `half ${b.half}`);
   console.log('Grass footsteps quieter; island map from the minimap (pauses the world): PASS');
+}
+
+// Loading: grass preparation is shown in counted steps, with paints in between;
+// the island map zooms out of the minimap and back in.
+{
+  const renderer = read('src/engine/Renderer.js').replace(/\s+/g, '');
+  assert.match(renderer, /grassStep\(0\);awaitnextPaint\(\);consttex=worldTextures/);
+  assert.match(renderer, /this\.grass\.init\(this\.hdrFormat,'depth32float',true,n=>grassStep\(1\+n\)\)/);
+  const grass = read('src/native/NativeGrass.js').replace(/\s+/g, '');
+  for (const n of ['step(1)', 'step(2)', 'step(++compiled)', 'step(6)']) assert.ok(grass.includes(n), n);
+  const env = read('src/engine/Environment.js').replace(/\s+/g, '');
+  for (const k of [1, 2, 3, 4])
+    assert.ok(env.includes(`onStep(${k},SETUP+PIPELINES)`), `landscape step ${k}`);
+  assert.match(env, /onStep\(\+\+n,SETUP\+list\.length\)/);
+  const css = read('src/style.css').replace(/\s+/g, ' ');
+  assert.match(css, /#world-map\[open\] \{ animation: map-in/);
+  assert.match(css, /#world-map\.closing \{ animation: map-out/);
+  const main = read('src/main.js').replace(/\s+/g, '');
+  assert.match(
+    main,
+    /mapDialog\.close=function\(v\)\{if\(!mapDialog\.open\|\|mapDialog\.classList\.contains\('closing'\)\)return;/
+  );
+  assert.match(main, /mapDialog\.style\.transformOrigin=/);
+  console.log('Grass loading in steps; island map open/close animation: PASS');
 }
