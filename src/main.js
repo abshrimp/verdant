@@ -1,12 +1,13 @@
 import { prefetchAssets } from './engine/asset-prefetch.js';
 import { GameViewport, installZoomGuard, bindFullscreen } from './ui/viewport.js';
 import { Minimap } from './ui/minimap.js';
+import { WorldMap } from './ui/world-map.js';
 import { setupPWA } from './ui/pwa.js';
 import { CombatHUD } from './engine/combat-hud.js';
 import { GameAudio } from './ui/audio.js';
 import { waterLevelAt, waterDepthAt } from './engine/wading.js';
 import { bankMaterialAt } from './world/bank-material.js';
-import { footstepSurface, strideLength } from './ui/footsteps.js';
+import { footstepSurface, strideLength, SURFACE_GAIN } from './ui/footsteps.js';
 import { POSITION_KEY, readSavedPosition } from './ui/saved-position.js';
 import { advanceHour, sunAt, clockLabel } from './engine/day-night.js';
 import { referenceTerrain } from './world/landmark-reference.js';
@@ -133,6 +134,7 @@ async function main() {
   }
   controls.touch.show();
   const minimap = new Minimap(el('minimap'), world);
+  const worldMap = new WorldMap(el('world-map'), el('world-map-canvas'), world);
   const battle = renderer.enemies.combat,
     combatHud = el('combat-hud'),
     health = el('player-health'),
@@ -375,14 +377,16 @@ async function main() {
           Math.max(bankMaterialAt(world, q.x, q.z).sand, landmarkSandAt(world.features, q.x, q.z) * 1.4)
         );
     if (controls.onGround && !wasGrounded) {
-      audio.play(surface(), { gain: 0.95 * FOOTSTEP_GAIN, rate: 0.92, minGap: 0.05 });
+      const s = surface();
+      audio.play(s, { gain: 0.95 * FOOTSTEP_GAIN * SURFACE_GAIN[s], rate: 0.92, minGap: 0.05 });
       strideLeft = strideLength(controls.speed) * 0.5;
     } else if (controls.onGround && controls.frameDistance > 0) {
       strideLeft -= controls.frameDistance;
       if (strideLeft <= 0) {
         const sp = controls.speed;
-        audio.play(surface(), {
-          gain: Math.min(0.9, 0.42 + sp * 0.1) * FOOTSTEP_GAIN,
+        const s = surface();
+        audio.play(s, {
+          gain: Math.min(0.9, 0.42 + sp * 0.1) * FOOTSTEP_GAIN * SURFACE_GAIN[s],
           rate: 1 + Math.min(0.12, sp * 0.02),
           minGap: 0.08
         });
@@ -577,6 +581,38 @@ async function main() {
     syncCamera();
   };
   onTap(toggle, openSettings);
+  // Island map: tap the minimap (or press M); tap anywhere, Esc or M closes it.
+  const mapDialog = el('world-map');
+  // Close on click, and only for a press that started inside the open map: the
+  // click that ends the opening tap lands on the map too (sometimes late, after
+  // the first draw), and closing on pointerup would let the click fall through to
+  // the settings button under the close button.
+  let mapArmed = false;
+  const openMap = () => {
+    if (mapDialog.open || panel.open || !continueScreen.hidden) return;
+    mapArmed = false;
+    controls.look.setEnabled(false);
+    controls.touch.reset();
+    controls.touch.active = false;
+    mapDialog.showModal();
+    viewport.setModal(true);
+    worldMap.update(performance.now(), controls, battle, true);
+  };
+  onTap(el('map-open'), openMap);
+  mapDialog.addEventListener('pointerdown', () => (mapArmed = true));
+  mapDialog.addEventListener('click', e => {
+    if (mapArmed || e.detail === 0) mapDialog.close();
+  });
+  mapDialog.addEventListener('close', () => {
+    viewport.setModal(false);
+    controls.look.setEnabled(!viewport.showing);
+    controls.touch.active = controls.touch.enabled && !viewport.showing;
+  });
+  addEventListener('keydown', e => {
+    if (e.code !== 'KeyM' || e.repeat || e.target?.closest?.('input, select, textarea')) return;
+    if (mapDialog.open) mapDialog.close();
+    else openMap();
+  });
   {
     // Animated close for every path (button, backdrop, Esc, actions).
     const nativeClose = HTMLDialogElement.prototype.close;
@@ -638,6 +674,9 @@ async function main() {
   syncResolution();
   loadTrace.push(['ready', Math.round(performance.now())]);
   audio.prefetchLater();
+  // Draw the island map ahead of time so the first open is instant.
+  if (window.requestIdleCallback) requestIdleCallback(() => worldMap.bake(), { timeout: 4000 });
+  else setTimeout(() => worldMap.bake(), 1500);
   loading.hidden = true;
   combatHud.hidden = false;
   syncCombat();
@@ -665,7 +704,7 @@ async function main() {
     // (thermal throttling) drop to 30 FPS; see ui/frame-pacing.js.
     const pace = pacer.cap(now, {
       setting: fpsCap,
-      quiet: panel.open || !continueScreen.hidden || viewport.showing,
+      quiet: panel.open || mapDialog.open || !continueScreen.hidden || viewport.showing,
       active: controls.speed > 0.05 || controls.combat?.attacking || !!engagedStrong()
     });
     if (pace.reason !== paceReason) {
@@ -703,13 +742,16 @@ async function main() {
       return;
     }
     try {
-      if (autoTime.checked && !timeDragging && !viewport.showing)
+      // The browser-toolbar guide and the island map pause the world.
+      const frozen = viewport.showing || mapDialog.open;
+      if (autoTime.checked && !timeDragging && !frozen)
         hour = advanceHour(hour, Math.min(rawMs / 1000, 0.25));
       syncTime();
       if (battle.returnPending && continueScreen.hidden) showContinue();
-      if (!viewport.showing && continueScreen.hidden) controls.update(dt);
-      renderer.render(camera, controls, sun, fog, viewport.showing ? 0 : dt);
+      if (!frozen && continueScreen.hidden) controls.update(dt);
+      renderer.render(camera, controls, sun, fog, frozen ? 0 : dt);
       minimap.update(now, controls, battle);
+      worldMap.update(now, controls, battle);
       if (impact.checked) {
         for (const e of renderer.enemies.frameEvents ?? [])
           impactPause = Math.max(impactPause, e.killed ? 0.06 : e.heavy ? 0.05 : 0.035);

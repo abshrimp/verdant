@@ -27,10 +27,10 @@
       <div id="hud" hidden><span id="fps">— FPS</span></div>
       <div id="combat-hud" hidden aria-label="Combat status">
         <div class="map-hud" aria-label="Local map">
-          <div class="map-frame">
+          <button id="map-open" class="map-frame" type="button" aria-label="Open the island map (M)">
             <canvas id="minimap" width="192" height="192" aria-label="Terrain map, north up"></canvas
             ><span class="map-north">N</span>
-          </div>
+          </button>
           <div class="combat-count"><span>Defeated</span><b id="enemy-kills">0</b></div>
           <div class="combat-stats" aria-label="Player strength">
             <span>ATK <b id="player-attack">100</b></span
@@ -151,6 +151,11 @@
         </div>
       </div>
     </div>
+    <dialog id="world-map" aria-label="Island map">
+      <canvas id="world-map-canvas" aria-label="Island map, north up"></canvas>
+      <button id="world-map-close" class="close" type="button" aria-label="Close map">&#215;</button>
+      <p class="world-map-hint">Tap anywhere to close</p>
+    </dialog>
     <dialog id="settings-panel" aria-labelledby="settings-title">
       <header>
         <h1 id="settings-title">Settings</h1>

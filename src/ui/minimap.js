@@ -11,7 +11,8 @@ export function waterAt(world, x, z, h) {
   const L = world.lake;
   return h < 0 || (Math.hypot(x - L.x, z - L.z) < L.radius * 1.6 && h < L.level);
 }
-export function mapColor(world, x, z) {
+// step: sample spacing for shading and contours; contour: contour interval (m).
+export function mapColor(world, x, z, { step = STEP, contour: interval = 10 } = {}) {
   if (Math.abs(x) >= world.size / 2 || Math.abs(z) >= world.size / 2) return [41, 79, 94];
   const h = world.heightAt(x, z),
     wet = waterAt(world, x, z, h);
@@ -25,12 +26,12 @@ export function mapColor(world, x, z) {
     i = clamp(Math.floor((x / world.size + 0.5) * n), 0, n - 1),
     j = clamp(Math.floor((z / world.size + 0.5) * n), 0, n - 1),
     density = (world.density?.[j * n + i] ?? 0) / 255;
-  const light = clamp((world.heightAt(x - STEP, z - STEP) - h) * 2, -22, 22),
+  const light = clamp(((world.heightAt(x - step, z - step) - h) * 2 * STEP) / step, -22, 22),
     L = world.lake,
     level = Math.hypot(x - L.x, z - L.z) < L.radius * 1.6 ? Math.max(0, L.level) : 0;
   const sand = 1 - clamp((h - level) / 2.7, 0, 1),
     rock = clamp((h - 540) / 350, 0, 1),
-    contour = Math.floor(h / 10) !== Math.floor(world.heightAt(x + STEP, z) / 10) ? -9 : 0;
+    contour = Math.floor(h / interval) !== Math.floor(world.heightAt(x + step, z) / interval) ? -9 : 0;
   const base = [134 - density * 66, 157 - density * 60, 100 - density * 42];
   return base.map((v, k) =>
     Math.round(

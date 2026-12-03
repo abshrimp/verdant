@@ -368,3 +368,31 @@ console.log('Leaf depth prepass (alpha test once, shade once): PASS');
   assert.match(main, /onTap\(el\('continue-here'\),\(\)=>revive\(true\)\)/);
   console.log('Settings button: first tap works with a finger on the stick: PASS');
 }
+
+// Grass footsteps sit under sand and water; the island map opens from the minimap.
+{
+  const { SURFACE_GAIN } = await import('../src/ui/footsteps.js');
+  assert.ok(SURFACE_GAIN.stepGrass <= 0.6 && SURFACE_GAIN.stepSand === 1 && SURFACE_GAIN.stepWater === 1);
+  const main = read('src/main.js').replace(/\s+/g, '');
+  assert.equal((main.match(/\*FOOTSTEP_GAIN\*SURFACE_GAIN\[s\]/g) ?? []).length, 2);
+  assert.match(main, /onTap\(el\('map-open'\),openMap\)/);
+  assert.match(main, /constfrozen=viewport\.showing\|\|mapDialog\.open;/);
+  assert.match(main, /if\(!frozen&&continueScreen\.hidden\)controls\.update\(dt\)/);
+  assert.match(main, /e\.code!=='KeyM'/);
+  assert.match(
+    main,
+    /mapDialog\.addEventListener\('click',e=>\{if\(mapArmed\|\|e\.detail===0\)mapDialog\.close\(\);\}\)/
+  );
+  assert.ok(!main.includes("mapDialog.addEventListener('pointerup'"));
+  const html = read('index.html');
+  assert.match(html, /<button id="map-open" class="map-frame" type="button"/);
+  assert.match(html, /<dialog id="world-map"/);
+  const { islandBounds } = await import('../src/ui/world-map.js');
+  const n = 64,
+    heights = new Float32Array(n * n).fill(-10);
+  for (let j = 20; j < 40; j++) for (let i = 10; i < 50; i++) heights[j * n + i] = 20;
+  const b = islandBounds({ res: n, heights, size: 6400 });
+  assert.ok(Math.abs(b.x - -250) < 1 && Math.abs(b.z - -250) < 1, `centre ${b.x},${b.z}`);
+  assert.ok(b.half > 1900 && b.half < 2300, `half ${b.half}`);
+  console.log('Grass footsteps quieter; island map from the minimap (pauses the world): PASS');
+}
